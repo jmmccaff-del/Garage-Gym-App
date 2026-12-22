@@ -1,0 +1,1903 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Garage Gym 5/3/1 Cycle 2 Tracker</title>
+  <style>
+    /* ============================================================
+       RESET & DESIGN TOKENS (ZERO EXTERNAL DEPENDENCIES)
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-2: #121215;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --blue: #2563eb;
+      --blue-hover: #3b82f6;
+      --blue-soft: rgba(37, 99, 235, 0.18);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: 132px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* ============================================================
+       COMPACT TWO-ROW STICKY HEADER
+       ============================================================ */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .header-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #3b82f6;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.85);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .h-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .h-btn-primary {
+      background: var(--blue-soft);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+    }
+
+    .h-btn-emerald {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .h-btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .header-row-2 {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (min-width: 560px) {
+      .header-row-2 {
+        flex-direction: row;
+        align-items: center;
+      }
+      .week-tabs {
+        width: 196px;
+        flex-shrink: 0;
+      }
+    }
+
+    .tab-group {
+      display: grid;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      flex: 1;
+    }
+
+    .week-tabs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .day-tabs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .tab-btn {
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      color: var(--text-dim);
+      text-align: center;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.week-active {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .tab-btn.day-active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* ============================================================
+       MAIN CONTENT & CARDS
+       ============================================================ */
+    .main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    .summary-title {
+      font-weight: 700;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .summary-sub {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 72px;
+      height: 6px;
+      background: #27272a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exercise-card.card-done {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 6px;
+    }
+
+    .badge-t1 {
+      background: var(--blue-soft);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .badge-acc {
+      background: #27272a;
+      color: #d4d4d8;
+    }
+
+    .badge-gear {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 600;
+    }
+
+    .badge-wu {
+      background: #27272a;
+      color: #a1a1aa;
+      border: 1px solid #3f3f46;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+
+    .card-count {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .card-count.done {
+      color: #34d399;
+    }
+
+    .tm-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .tm-edit-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: #60a5fa;
+      padding: 2px 6px;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-divider span {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    /* ============================================================
+       SET ROWS & INPUTS (MOBILE NUMBER PAD FRIENDLY)
+       ============================================================ */
+    .sets-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .set-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .set-row.checked {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .set-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .set-check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .set-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .set-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .set-meta {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .set-weight {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .set-row.checked .set-weight {
+      color: #6ee7b7;
+    }
+
+    .set-reps-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #27272a;
+      color: #e4e4e7;
+    }
+
+    .set-reps-pill.amrap {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .set-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .plate-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rest-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-dim);
+      background: #18181b;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .log-grid-header {
+      display: grid;
+      grid-template-columns: 72px 1fr 1fr;
+      gap: 8px;
+      padding: 0 10px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .log-grid-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+    }
+
+    .log-grid-row.checked {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .acc-check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .log-grid-row.checked .acc-check-label {
+      color: #6ee7b7;
+    }
+
+    .num-input {
+      width: 100%;
+      height: 38px;
+      padding: 6px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      background: #09090b;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: #ffffff;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-input:focus {
+      border-color: var(--blue-hover);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .num-input::placeholder {
+      color: #52525b;
+      font-weight: 500;
+    }
+
+    .amrap-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+    }
+
+    .amrap-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #09090b;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--amber);
+    }
+
+    /* ============================================================
+       REST OVER FLASHING BANNER
+       ============================================================ */
+    @keyframes bannerPulse {
+      0%, 100% { background-color: #f59e0b; color: #09090b; }
+      50% { background-color: #ef4444; color: #ffffff; }
+    }
+
+    .rest-banner {
+      position: fixed;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      max-width: 440px;
+      margin: 0 auto;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+      animation: bannerPulse 0.65s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    .rest-banner.show {
+      display: flex;
+    }
+
+    .rest-banner-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .rest-banner-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .dismiss-pill {
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      border-radius: 10px;
+      background: #09090b;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       STICKY BOTTOM REST TIMER BAR
+       ============================================================ */
+    .timer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(9, 9, 11, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.75);
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 4px;
+      background: #18181b;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #f59e0b);
+      transition: width 0.25s linear;
+    }
+
+    .timer-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-display {
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      min-width: 78px;
+      color: #ffffff;
+    }
+
+    .t-btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .t-btn-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .t-btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #09090b;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .preset-btn {
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #e4e4e7;
+    }
+
+    .timer-sound-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(39, 39, 42, 0.8);
+    }
+
+    .sound-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sound-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .sound-select {
+      height: 30px;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .test-btn {
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    /* ============================================================
+       MODALS
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #27272a;
+      color: #e4e4e7;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tm-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tm-field label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tm-input {
+      width: 116px;
+      height: 46px;
+      padding: 8px 12px;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: right;
+      background: #09090b;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .tm-input:focus {
+      border-color: var(--blue-hover);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .full-btn {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 10px;
+      text-align: center;
+      display: block;
+      cursor: pointer;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #052e16;
+    }
+
+    .btn-surface {
+      background: #27272a;
+      border: 1px solid var(--border-strong);
+      color: #f4f4f5;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-amber-soft {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .status-msg {
+      margin: 0;
+      min-height: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .status-ok {
+      color: #34d399;
+    }
+
+    .status-err {
+      color: #f87171;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Compact Two-Row Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-row-1">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1 class="brand-title">5/3/1 Cycle 2</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="openTmBtn" class="h-btn h-btn-primary">TM</button>
+          <button type="button" id="openBackupBtn" class="h-btn h-btn-emerald">Backup</button>
+          <button type="button" id="openResetBtn" class="h-btn h-btn-danger">Reset</button>
+        </div>
+      </div>
+
+      <div class="header-row-2">
+        <div class="tab-group week-tabs" id="weekTabs">
+          <button type="button" class="tab-btn" data-week="1">Wk 1</button>
+          <button type="button" class="tab-btn" data-week="2">Wk 2</button>
+          <button type="button" class="tab-btn" data-week="3">Wk 3</button>
+        </div>
+        <nav class="tab-group day-tabs" id="dayTabs" aria-label="Workout Days"></nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workout Content -->
+  <main class="main">
+    <div class="summary-bar">
+      <div class="summary-title" id="summaryTitle"></div>
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-text" id="progressText">0/0</span>
+      </div>
+    </div>
+
+    <div id="exerciseList" class="sets-col" style="gap: 12px;"></div>
+  </main>
+
+  <!-- Flashing Rest Over Banner -->
+  <div id="restBanner" class="rest-banner" role="alert">
+    <div>
+      <div class="rest-banner-title">REST OVER — LIFT!</div>
+      <div class="rest-banner-sub">Tap anywhere on banner to dismiss.</div>
+    </div>
+    <span class="dismiss-pill">OK</span>
+  </div>
+
+  <!-- Sticky Bottom Rest Timer -->
+  <div class="timer-bar">
+    <div class="timer-progress-track">
+      <div class="timer-progress-fill" id="timerProgressFill"></div>
+    </div>
+    <div class="timer-inner">
+      <div class="timer-row">
+        <div class="timer-left">
+          <div class="timer-display" id="timerDisplay">00:00</div>
+          <button type="button" id="timerToggleBtn" class="t-btn t-btn-blue">Start</button>
+          <button type="button" id="timerStopBtn" class="t-btn">Stop</button>
+        </div>
+        <div class="preset-group">
+          <button type="button" class="preset-btn" data-sec="60">60s</button>
+          <button type="button" class="preset-btn" data-sec="90">90s</button>
+          <button type="button" class="preset-btn" data-sec="120">2m</button>
+          <button type="button" class="preset-btn" data-sec="180">3m</button>
+        </div>
+      </div>
+      <div class="timer-sound-row">
+        <div class="sound-left">
+          <label for="soundSelect" class="sound-label">Alarm</label>
+          <select id="soundSelect" class="sound-select">
+            <option value="beep">Classic Beep</option>
+            <option value="bell">Boxing Bell</option>
+            <option value="horn">Gym Horn</option>
+            <option value="chime">Triple Chime</option>
+          </select>
+        </div>
+        <button type="button" id="testSoundBtn" class="test-btn">Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Training Maxes Modal -->
+  <div id="tmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tmModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="tmModalTitle" class="modal-title">Training Maxes (lbs)</h2>
+          <p class="modal-sub">All working weights round to nearest 5 lbs.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeTmBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tm-field">
+          <label for="tmSquat">Squat</label>
+          <input id="tmSquat" class="tm-input" type="number" inputmode="decimal" step="any" min="45" />
+        </div>
+        <div class="tm-field">
+          <label for="tmBench">Bench Press</label>
+          <input id="tmBench" class="tm-input" type="number" inputmode="decimal" step="any" min="45" />
+        </div>
+        <div class="tm-field">
+          <label for="tmDeadlift">Deadlift</label>
+          <input id="tmDeadlift" class="tm-input" type="number" inputmode="decimal" step="any" min="45" />
+        </div>
+        <div class="tm-field">
+          <label for="tmOhp">Overhead Press</label>
+          <input id="tmOhp" class="tm-input" type="number" inputmode="decimal" step="any" min="45" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelTmBtn" class="t-btn">Cancel</button>
+        <button type="button" id="saveTmBtn" class="t-btn t-btn-blue">Save TMs</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Export / Import Modal -->
+  <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="backupModalTitle" class="modal-title">Backup &amp; Restore</h2>
+          <p class="modal-sub">Export or import all TMs, logs, and checkmarks.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeBackupBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <button type="button" id="exportJsonBtn" class="full-btn btn-emerald">Export Backup (.json)</button>
+        <button type="button" id="copyJsonBtn" class="full-btn btn-surface">Copy Backup JSON</button>
+        <label for="importJsonInput" class="full-btn btn-surface">Import Backup (.json)</label>
+        <input id="importJsonInput" class="hidden-input" type="file" accept=".json,application/json" />
+        <p id="backupStatus" class="status-msg"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="doneBackupBtn" class="t-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Week Confirmation Modal -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="resetModalTitle" class="modal-title">Reset Current Week</h2>
+          <p class="modal-sub">Uncheck completed sets for the active week.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeResetBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <button type="button" id="confirmResetWeekBtn" class="full-btn btn-amber-soft">Uncheck This Week Only</button>
+        <button type="button" id="confirmClearAllBtn" class="full-btn btn-danger">Clear All Logs &amp; Checkmarks</button>
+        <button type="button" id="cancelResetBtn" class="full-btn btn-surface">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      var STORAGE_KEY = 'garage_gym_531_cycle2_standalone_v1';
+
+      var WARMUPS = [
+        { pct: 0.40, reps: '5' },
+        { pct: 0.50, reps: '5' },
+        { pct: 0.60, reps: '3' }
+      ];
+
+      var WEEKS = {
+        1: { label: '65% / 75% / 85%', pcts: [0.65, 0.75, 0.85], reps: ['5', '5', '5+'] },
+        2: { label: '70% / 80% / 90%', pcts: [0.70, 0.80, 0.90], reps: ['3', '3', '3+'] },
+        3: { label: '75% / 85% / 95%', pcts: [0.75, 0.85, 0.95], reps: ['5', '3', '1+'] }
+      };
+
+      var DAYS = [
+        {
+          id: 'day1',
+          short: 'D1 Squat',
+          title: 'Day 1 — Squat',
+          tmKey: 'squat',
+          exercises: [
+            { id: 'd1_t1', name: 'Back Squat', isT1: true, gear: 'Blue Rogue Ohio Power Bar' },
+            { id: 'd1_a1', name: 'Heels-Elevated DB Goblet Squat / Backward Sled Drag', sets: 5, targetReps: '15', gear: 'REP Adjustable DBs / Sled' },
+            { id: 'd1_a2', name: 'Glute-Ham Raise (GHR)', sets: 5, targetReps: '15', gear: 'GHD, band assist if needed' },
+            { id: 'd1_a3', name: 'Spanish Squat / Reverse Nordic Curl', sets: 4, targetReps: '12', gear: 'Rack Band / Mat' },
+            { id: 'd1_a4', name: 'GHD Sit-Up', sets: 4, targetReps: '12', gear: 'GHD' },
+            { id: 'd1_a5', name: 'Pallof Press', sets: 4, targetReps: '12', gear: 'Rack Pulley / Band (per side)' }
+          ]
+        },
+        {
+          id: 'day2',
+          short: 'D2 Bench',
+          title: 'Day 2 — Bench Press',
+          tmKey: 'bench',
+          exercises: [
+            { id: 'd2_t1', name: 'Bench Press', isT1: true, gear: 'Blue Rogue Ohio Power Bar' },
+            { id: 'd2_a1', name: 'Swiss Bar Close-Grip Bench', sets: 4, targetReps: '10', gear: 'Multi-Grip/Swiss Bar, ~35-45 lb bar' },
+            { id: 'd2_a2', name: 'Incline DB Squeeze Press / Single-Arm Pulley Fly', sets: 4, targetReps: '12', gear: 'REP DBs / Orange D-Handle' },
+            { id: 'd2_a3', name: 'Lying DB Triceps Extension (Skullcrusher)', sets: 5, targetReps: '20', gear: 'REP DBs' },
+            { id: 'd2_a4', name: 'Deficit Push-Up', sets: 4, targetReps: '12', gear: 'PVC Parallettes' }
+          ]
+        },
+        {
+          id: 'day3',
+          short: 'D3 Dead',
+          title: 'Day 3 — Deadlift',
+          tmKey: 'deadlift',
+          exercises: [
+            { id: 'd3_t1', name: 'Deadlift', isT1: true, gear: 'Black Rogue Deadlift Bar' },
+            { id: 'd3_a1', name: 'Cable Row', sets: 4, targetReps: '12', gear: 'Rack Low Pulley / Marsafit or V-Bar' },
+            { id: 'd3_a2', name: 'Neutral-Grip Pull-Up / Lat Pulldown', sets: 4, targetReps: '10', gear: 'Multi-Grip Pull-Up Bar / Marsafit' },
+            { id: 'd3_a3', name: 'GHD Back Extension', sets: 4, targetReps: '10', gear: 'GHD, hold DB or plate' },
+            { id: 'd3_a4', name: 'Hanging Knee-to-Elbow Twist', sets: 4, targetReps: '12', gear: 'Pull-Up Bar' }
+          ]
+        },
+        {
+          id: 'day4',
+          short: 'D4 OHP',
+          title: 'Day 4 — Overhead Press',
+          tmKey: 'ohp',
+          exercises: [
+            { id: 'd4_t1', name: 'Overhead Press', isT1: true, gear: 'Blue Rogue Ohio Power Bar' },
+            { id: 'd4_a1', name: 'Arnold Press', sets: 4, targetReps: '12', gear: 'REP Adjustable DBs' },
+            { id: 'd4_a2', name: 'Leaning Single-Arm DB Lateral Raise', sets: 4, targetReps: '12', gear: 'REP DBs + Rack Upright' },
+            { id: 'd4_a3', name: 'DB Hammer Curl', sets: 4, targetReps: '12', gear: 'REP DBs' },
+            { id: 'd4_a4', name: 'Incline Bench DB Curl', sets: 4, targetReps: '12', gear: 'REP DBs, 45-60 deg bench' }
+          ]
+        }
+      ];
+
+      function defaultState() {
+        return {
+          activeWeek: 1,
+          activeDay: 'day1',
+          tms: { squat: 315, bench: 225, deadlift: 405, ohp: 155 },
+          completed: {},
+          logs: {},
+          sound: 'beep'
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var parsed = JSON.parse(raw);
+          var base = defaultState();
+          return {
+            activeWeek: Number(parsed.activeWeek) || base.activeWeek,
+            activeDay: parsed.activeDay || base.activeDay,
+            tms: Object.assign({}, base.tms, parsed.tms || {}),
+            completed: parsed.completed || {},
+            logs: parsed.logs || {},
+            sound: parsed.sound || base.sound
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      var state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          /* Ignore storage errors in restricted environments */
+        }
+      }
+
+      function roundTo5(val) {
+        return Math.max(45, Math.round(val / 5) * 5);
+      }
+
+      function getPlatesPerSide(totalLbs) {
+        var remaining = (totalLbs - 45) / 2;
+        if (remaining <= 0) return 'Empty 45 lb bar';
+        var plates = [45, 35, 25, 10, 5, 2.5];
+        var out = [];
+        for (var i = 0; i < plates.length; i++) {
+          var p = plates[i];
+          var count = Math.floor(remaining / p + 0.0001);
+          if (count > 0) {
+            out.push(count > 1 ? count + 'x' + p : String(p));
+            remaining -= count * p;
+          }
+        }
+        return out.length ? out.join(' + ') + ' lb / side' : 'Empty 45 lb bar';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ============================================================
+         WEB AUDIO API ALARMS (PURE OSCILLATORS, NO BLOBS)
+         ============================================================ */
+      var audioCtx = null;
+
+      function unlockAudio() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) {
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function tone(ctx, freq, startOffset, duration, type, peak) {
+        var t = ctx.currentTime + startOffset;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      function playAlarm(profile) {
+        var ctx = unlockAudio();
+        if (!ctx) return;
+        var kind = profile || state.sound || 'beep';
+        try {
+          if (kind === 'beep') {
+            tone(ctx, 880, 0.00, 0.16, 'square', 0.35);
+            tone(ctx, 880, 0.22, 0.16, 'square', 0.35);
+            tone(ctx, 1175, 0.44, 0.28, 'square', 0.40);
+          } else if (kind === 'bell') {
+            tone(ctx, 820, 0.00, 0.55, 'sine', 0.45);
+            tone(ctx, 1640, 0.00, 0.40, 'triangle', 0.24);
+            tone(ctx, 820, 0.42, 0.55, 'sine', 0.45);
+            tone(ctx, 1640, 0.42, 0.40, 'triangle', 0.24);
+          } else if (kind === 'horn') {
+            tone(ctx, 440, 0.00, 0.24, 'sawtooth', 0.38);
+            tone(ctx, 660, 0.00, 0.24, 'square', 0.28);
+            tone(ctx, 440, 0.32, 0.24, 'sawtooth', 0.38);
+            tone(ctx, 660, 0.32, 0.24, 'square', 0.28);
+            tone(ctx, 440, 0.64, 0.28, 'sawtooth', 0.40);
+            tone(ctx, 660, 0.64, 0.28, 'square', 0.30);
+          } else if (kind === 'chime') {
+            tone(ctx, 1046.5, 0.00, 0.30, 'triangle', 0.42);
+            tone(ctx, 1318.5, 0.16, 0.30, 'triangle', 0.42);
+            tone(ctx, 1568.0, 0.32, 0.45, 'triangle', 0.45);
+          }
+        } catch (err) {
+          /* Ignore playback errors */
+        }
+      }
+
+      /* ============================================================
+         REST TIMER
+         ============================================================ */
+      var timerId = null;
+      var remainingSec = 0;
+      var totalSec = 0;
+      var isRunning = false;
+
+      var timerDisplay = document.getElementById('timerDisplay');
+      var timerProgressFill = document.getElementById('timerProgressFill');
+      var timerToggleBtn = document.getElementById('timerToggleBtn');
+      var restBanner = document.getElementById('restBanner');
+
+      function formatMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? '0' + m : String(m)) + ':' + (r < 10 ? '0' + r : String(r));
+      }
+
+      function updateTimerDisplay() {
+        timerDisplay.textContent = formatMMSS(remainingSec);
+        var pct = 0;
+        if (totalSec > 0) {
+          pct = remainingSec === 0 ? 100 : Math.min(100, ((totalSec - remainingSec) / totalSec) * 100);
+        }
+        timerProgressFill.style.width = pct + '%';
+
+        if (isRunning) {
+          timerToggleBtn.textContent = 'Pause';
+          timerToggleBtn.className = 't-btn t-btn-amber';
+        } else if (remainingSec > 0) {
+          timerToggleBtn.textContent = 'Resume';
+          timerToggleBtn.className = 't-btn t-btn-blue';
+        } else {
+          timerToggleBtn.textContent = 'Start';
+          timerToggleBtn.className = 't-btn t-btn-blue';
+        }
+      }
+
+      function startTimer(seconds) {
+        unlockAudio();
+        restBanner.classList.remove('show');
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        if (typeof seconds === 'number') {
+          remainingSec = seconds;
+          totalSec = seconds;
+        } else if (remainingSec <= 0) {
+          remainingSec = 90;
+          totalSec = 90;
+        }
+        isRunning = true;
+        updateTimerDisplay();
+
+        timerId = setInterval(function () {
+          remainingSec -= 1;
+          if (remainingSec <= 0) {
+            remainingSec = 0;
+            isRunning = false;
+            clearInterval(timerId);
+            timerId = null;
+            updateTimerDisplay();
+            playAlarm();
+            if (navigator.vibrate) {
+              try {
+                navigator.vibrate([250, 100, 250, 100, 250]);
+              } catch (e) {}
+            }
+            restBanner.classList.add('show');
+            return;
+          }
+          updateTimerDisplay();
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        isRunning = false;
+        updateTimerDisplay();
+      }
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        isRunning = false;
+        remainingSec = 0;
+        totalSec = 0;
+        restBanner.classList.remove('show');
+        updateTimerDisplay();
+      }
+
+      /* ============================================================
+         RENDERING
+         ============================================================ */
+      function renderWeekTabs() {
+        var btns = document.querySelectorAll('#weekTabs .tab-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var w = Number(btns[i].getAttribute('data-week'));
+          btns[i].className = w === state.activeWeek ? 'tab-btn week-active' : 'tab-btn';
+        }
+      }
+
+      function renderDayTabs() {
+        var container = document.getElementById('dayTabs');
+        var html = '';
+        for (var i = 0; i < DAYS.length; i++) {
+          var d = DAYS[i];
+          var active = d.id === state.activeDay;
+          html += '<button type="button" class="tab-btn' + (active ? ' day-active' : '') + '" data-day="' + d.id + '">' + escapeHtml(d.short) + '</button>';
+        }
+        container.innerHTML = html;
+
+        var dayBtns = container.querySelectorAll('[data-day]');
+        for (var j = 0; j < dayBtns.length; j++) {
+          dayBtns[j].addEventListener('click', function () {
+            state.activeDay = this.getAttribute('data-day');
+            saveState();
+            renderAll();
+          });
+        }
+      }
+
+      function renderExercises() {
+        var day = DAYS.find(function (d) { return d.id === state.activeDay; }) || DAYS[0];
+        var week = WEEKS[state.activeWeek] || WEEKS[1];
+        var tm = Number(state.tms[day.tmKey]) || 135;
+
+        document.getElementById('summaryTitle').innerHTML =
+          escapeHtml(day.title) + ' <span class="summary-sub">&bull; ' + escapeHtml(week.label) + '</span>';
+
+        var totalSets = 0;
+        var doneSets = 0;
+        var html = '';
+
+        for (var e = 0; e < day.exercises.length; e++) {
+          var ex = day.exercises[e];
+          var exTotal = ex.isT1 ? (WARMUPS.length + 3) : ex.sets;
+          var exDone = 0;
+
+          for (var s = 0; s < exTotal; s++) {
+            totalSets++;
+            if (state.completed['w' + state.activeWeek + '_' + ex.id + '_' + s]) {
+              doneSets++;
+              exDone++;
+            }
+          }
+
+          var cardDone = exDone === exTotal;
+          html += '<section class="exercise-card' + (cardDone ? ' card-done' : '') + '">';
+          html += '<div class="card-header">';
+          html += '<div>';
+          html += '<div class="badges">';
+          if (ex.isT1) {
+            html += '<span class="badge badge-t1">T1 Main</span>';
+          } else {
+            html += '<span class="badge badge-acc">' + ex.sets + 'x' + escapeHtml(ex.targetReps) + '</span>';
+          }
+          html += '<span class="badge badge-gear">' + escapeHtml(ex.gear) + '</span>';
+          html += '</div>';
+          html += '<h2 class="card-title">' + escapeHtml(ex.name) + '</h2>';
+          html += '</div>';
+          html += '<span class="card-count' + (cardDone ? ' done' : '') + '">' + exDone + '/' + exTotal + '</span>';
+          html += '</div>';
+
+          if (ex.isT1) {
+            html += '<div class="tm-line">';
+            html += '<span>Training Max: <strong>' + tm + ' lbs</strong></span>';
+            html += '<button type="button" class="tm-edit-link" data-edit-tm="1">Edit TM</button>';
+            html += '</div>';
+
+            /* Warm-Up Sets */
+            html += '<div class="sets-col">';
+            for (var wu = 0; wu < WARMUPS.length; wu++) {
+              var wuObj = WARMUPS[wu];
+              var wuWt = roundTo5(tm * wuObj.pct);
+              var wuPct = Math.round(wuObj.pct * 100);
+              var wuKey = 'w' + state.activeWeek + '_' + ex.id + '_' + wu;
+              var wuChecked = !!state.completed[wuKey];
+
+              html += '<div class="set-row' + (wuChecked ? ' checked' : '') + '">';
+              html += '<div class="set-top">';
+              html += '<label class="set-check-label">';
+              html += '<input type="checkbox" class="set-checkbox" data-key="' + wuKey + '" data-rest="60"' + (wuChecked ? ' checked' : '') + ' />';
+              html += '<div class="set-info">';
+              html += '<div class="set-meta">';
+              html += '<span class="badge badge-wu">WU</span>';
+              html += '<span class="set-weight">' + wuWt + ' lbs</span>';
+              html += '<span class="set-reps-pill">x ' + wuObj.reps + '</span>';
+              html += '<span class="set-pct">' + wuPct + '%</span>';
+              html += '</div>';
+              html += '<div class="plate-text">' + escapeHtml(getPlatesPerSide(wuWt)) + '</div>';
+              html += '</div></label>';
+              html += '<span class="rest-tag">60s</span>';
+              html += '</div></div>';
+            }
+            html += '</div>';
+
+            html += '<div class="section-divider"><span>Working Sets</span></div>';
+
+            /* Main 5/3/1 Sets */
+            html += '<div class="sets-col">';
+            for (var m = 0; m < 3; m++) {
+              var mPctRaw = week.pcts[m];
+              var mWt = roundTo5(tm * mPctRaw);
+              var mPct = Math.round(mPctRaw * 100);
+              var mReps = week.reps[m];
+              var mPos = WARMUPS.length + m;
+              var mKey = 'w' + state.activeWeek + '_' + ex.id + '_' + mPos;
+              var mChecked = !!state.completed[mKey];
+              var isAmrap = m === 2;
+              var amrapKey = 'w' + state.activeWeek + '_' + ex.id + '_amrapNote';
+              var amrapVal = state.logs[amrapKey] || '';
+
+              html += '<div class="set-row' + (mChecked ? ' checked' : '') + '">';
+              html += '<div class="set-top">';
+              html += '<label class="set-check-label">';
+              html += '<input type="checkbox" class="set-checkbox" data-key="' + mKey + '" data-rest="150"' + (mChecked ? ' checked' : '') + ' />';
+              html += '<div class="set-info">';
+              html += '<div class="set-meta">';
+              html += '<span class="set-weight">' + mWt + ' lbs</span>';
+              html += '<span class="set-reps-pill' + (isAmrap ? ' amrap' : '') + '">x ' + mReps + '</span>';
+              html += '<span class="set-pct">' + mPct + '%</span>';
+              html += '</div>';
+              html += '<div class="plate-text">' + escapeHtml(getPlatesPerSide(mWt)) + '</div>';
+              html += '</div></label>';
+              html += '<span class="rest-tag">150s</span>';
+              html += '</div>';
+
+              if (isAmrap) {
+                html += '<div class="amrap-row">';
+                html += '<label class="amrap-label" for="note_' + amrapKey + '">AMRAP</label>';
+                html += '<input id="note_' + amrapKey + '" type="text" class="text-input log-input" data-log="' + amrapKey + '" value="' + escapeHtml(amrapVal) + '" placeholder="Reps achieved / notes" />';
+                html += '</div>';
+              }
+              html += '</div>';
+            }
+            html += '</div>';
+          } else {
+            /* Accessory Sets with Decimal Weight + Numeric Reps */
+            html += '<div class="sets-col">';
+            html += '<div class="log-grid-header"><div>Set</div><div style="text-align:center;">Weight</div><div style="text-align:center;">Reps</div></div>';
+            for (var a = 0; a < ex.sets; a++) {
+              var aKey = 'w' + state.activeWeek + '_' + ex.id + '_' + a;
+              var aChecked = !!state.completed[aKey];
+              var wKey = aKey + '_w';
+              var rKey = aKey + '_r';
+              var wVal = state.logs[wKey] || '';
+              var rVal = state.logs[rKey] || '';
+
+              html += '<div class="log-grid-row' + (aChecked ? ' checked' : '') + '">';
+              html += '<label class="acc-check-label">';
+              html += '<input type="checkbox" class="set-checkbox" data-key="' + aKey + '" data-rest="90"' + (aChecked ? ' checked' : '') + ' />';
+              html += '<span>#' + (a + 1) + '</span>';
+              html += '</label>';
+              html += '<input type="text" inputmode="decimal" class="num-input log-input" data-log="' + wKey + '" value="' + escapeHtml(wVal) + '" placeholder="lbs" />';
+              html += '<input type="number" inputmode="numeric" pattern="[0-9]*" class="num-input log-input" data-log="' + rKey + '" value="' + escapeHtml(rVal) + '" placeholder="' + escapeHtml(ex.targetReps) + '" />';
+              html += '</div>';
+            }
+            html += '</div>';
+          }
+
+          html += '</section>';
+        }
+
+        var list = document.getElementById('exerciseList');
+        list.innerHTML = html;
+
+        var pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressText').textContent = doneSets + '/' + totalSets;
+
+        var checkboxes = list.querySelectorAll('.set-checkbox');
+        for (var c = 0; c < checkboxes.length; c++) {
+          checkboxes[c].addEventListener('change', function () {
+            var key = this.getAttribute('data-key');
+            var rest = Number(this.getAttribute('data-rest')) || 90;
+            if (this.checked) {
+              state.completed[key] = true;
+              startTimer(rest);
+            } else {
+              delete state.completed[key];
+            }
+            saveState();
+            renderExercises();
+          });
+        }
+
+        var logInputs = list.querySelectorAll('.log-input');
+        for (var l = 0; l < logInputs.length; l++) {
+          logInputs[l].addEventListener('input', function () {
+            state.logs[this.getAttribute('data-log')] = this.value;
+            saveState();
+          });
+        }
+
+        var editLinks = list.querySelectorAll('[data-edit-tm]');
+        for (var t = 0; t < editLinks.length; t++) {
+          editLinks[t].addEventListener('click', openTmModal);
+        }
+      }
+
+      function renderAll() {
+        renderWeekTabs();
+        renderDayTabs();
+        renderExercises();
+        document.getElementById('soundSelect').value = state.sound || 'beep';
+      }
+
+      /* ============================================================
+         MODALS
+         ============================================================ */
+      var tmModal = document.getElementById('tmModal');
+      var backupModal = document.getElementById('backupModal');
+      var resetModal = document.getElementById('resetModal');
+
+      function openTmModal() {
+        document.getElementById('tmSquat').value = state.tms.squat;
+        document.getElementById('tmBench').value = state.tms.bench;
+        document.getElementById('tmDeadlift').value = state.tms.deadlift;
+        document.getElementById('tmOhp').value = state.tms.ohp;
+        tmModal.classList.add('open');
+      }
+
+      function closeTmModal() {
+        tmModal.classList.remove('open');
+      }
+
+      function openBackupModal() {
+        var status = document.getElementById('backupStatus');
+        status.textContent = '';
+        status.className = 'status-msg';
+        backupModal.classList.add('open');
+      }
+
+      function closeBackupModal() {
+        backupModal.classList.remove('open');
+      }
+
+      function openResetModal() {
+        resetModal.classList.add('open');
+      }
+
+      function closeResetModal() {
+        resetModal.classList.remove('open');
+      }
+
+      /* ============================================================
+         EVENT BINDINGS
+         ============================================================ */
+      var weekBtns = document.querySelectorAll('#weekTabs .tab-btn');
+      for (var w = 0; w < weekBtns.length; w++) {
+        weekBtns[w].addEventListener('click', function () {
+          state.activeWeek = Number(this.getAttribute('data-week'));
+          saveState();
+          renderAll();
+        });
+      }
+
+      var presetBtns = document.querySelectorAll('.preset-btn');
+      for (var p = 0; p < presetBtns.length; p++) {
+        presetBtns[p].addEventListener('click', function () {
+          startTimer(Number(this.getAttribute('data-sec')));
+        });
+      }
+
+      timerToggleBtn.addEventListener('click', function () {
+        if (isRunning) pauseTimer();
+        else startTimer();
+      });
+
+      document.getElementById('timerStopBtn').addEventListener('click', stopTimer);
+      restBanner.addEventListener('click', function () {
+        restBanner.classList.remove('show');
+      });
+
+      document.getElementById('soundSelect').addEventListener('change', function () {
+        state.sound = this.value;
+        saveState();
+        playAlarm(state.sound);
+      });
+
+      document.getElementById('testSoundBtn').addEventListener('click', function () {
+        unlockAudio();
+        playAlarm(state.sound);
+      });
+
+      document.getElementById('openTmBtn').addEventListener('click', openTmModal);
+      document.getElementById('closeTmBtn').addEventListener('click', closeTmModal);
+      document.getElementById('cancelTmBtn').addEventListener('click', closeTmModal);
+      document.getElementById('saveTmBtn').addEventListener('click', function () {
+        state.tms.squat = roundTo5(Number(document.getElementById('tmSquat').value) || 315);
+        state.tms.bench = roundTo5(Number(document.getElementById('tmBench').value) || 225);
+        state.tms.deadlift = roundTo5(Number(document.getElementById('tmDeadlift').value) || 405);
+        state.tms.ohp = roundTo5(Number(document.getElementById('tmOhp').value) || 155);
+        saveState();
+        closeTmModal();
+        renderExercises();
+      });
+
+      document.getElementById('openBackupBtn').addEventListener('click', openBackupModal);
+      document.getElementById('closeBackupBtn').addEventListener('click', closeBackupModal);
+      document.getElementById('doneBackupBtn').addEventListener('click', closeBackupModal);
+
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        var status = document.getElementById('backupStatus');
+        try {
+          var data = JSON.stringify(state, null, 2);
+          var blob = new Blob([data], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var dateStr = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = 'garage-gym-531-backup-' + dateStr + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          status.textContent = 'Backup file exported.';
+          status.className = 'status-msg status-ok';
+        } catch (err) {
+          status.textContent = 'Could not export backup.';
+          status.className = 'status-msg status-err';
+        }
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', function () {
+        var status = document.getElementById('backupStatus');
+        var data = JSON.stringify(state, null, 2);
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(data).then(function () {
+            status.textContent = 'Backup JSON copied to clipboard.';
+            status.className = 'status-msg status-ok';
+          }).catch(function () {
+            try {
+              if (fallbackCopy(data)) {
+                status.textContent = 'Backup JSON copied to clipboard.';
+                status.className = 'status-msg status-ok';
+              } else {
+                status.textContent = 'Could not copy backup JSON.';
+                status.className = 'status-msg status-err';
+              }
+            } catch (err) {
+              status.textContent = 'Could not copy backup JSON.';
+              status.className = 'status-msg status-err';
+            }
+          });
+        } else {
+          try {
+            if (fallbackCopy(data)) {
+              status.textContent = 'Backup JSON copied to clipboard.';
+              status.className = 'status-msg status-ok';
+            } else {
+              status.textContent = 'Could not copy backup JSON.';
+              status.className = 'status-msg status-err';
+            }
+          } catch (err) {
+            status.textContent = 'Could not copy backup JSON.';
+            status.className = 'status-msg status-err';
+          }
+        }
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var status = document.getElementById('backupStatus');
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            var parsed = JSON.parse(evt.target.result);
+            var base = defaultState();
+            state = {
+              activeWeek: Number(parsed.activeWeek) || base.activeWeek,
+              activeDay: parsed.activeDay || base.activeDay,
+              tms: Object.assign({}, base.tms, parsed.tms || {}),
+              completed: parsed.completed || {},
+              logs: parsed.logs || {},
+              sound: parsed.sound || base.sound
+            };
+            saveState();
+            renderAll();
+            status.textContent = 'Backup restored successfully!';
+            status.className = 'status-msg status-ok';
+          } catch (err) {
+            status.textContent = 'Invalid JSON backup file.';
+            status.className = 'status-msg status-err';
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('openResetBtn').addEventListener('click', openResetModal);
+      document.getElementById('closeResetBtn').addEventListener('click', closeResetModal);
+      document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+
+      document.getElementById('confirmResetWeekBtn').addEventListener('click', function () {
+        var prefix = 'w' + state.activeWeek + '_';
+        Object.keys(state.completed).forEach(function (k) {
+          if (k.indexOf(prefix) === 0) {
+            delete state.completed[k];
+          }
+        });
+        saveState();
+        closeResetModal();
+        renderExercises();
+      });
+
+      document.getElementById('confirmClearAllBtn').addEventListener('click', function () {
+        state.completed = {};
+        state.logs = {};
+        saveState();
+        closeResetModal();
+        renderExercises();
+      });
+
+      [tmModal, backupModal, resetModal].forEach(function (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+      });
+
+      renderAll();
+      updateTimerDisplay();
+    });
+  </script>
+</body>
+</html>
+```
