@@ -509,11 +509,8 @@
 
       function loadState() {
         try {
-          var raw =
 
-            localStorage.getItem(STORAGE_KEY) ||
-|---|
-            localStorage.getItem('garage_gym_531_cycle2_standalone_v1');
+          var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('garage_gym_531_cycle2_standalone_v2') || localStorage.getItem('garage_gym_531_cycle2_standalone_v1');
           if (!raw) return defaultState();
           var parsed = JSON.parse(raw);
           var base = defaultState();
@@ -710,6 +707,7 @@
         if (!check.anyPass) { container.innerHTML = ''; return; }
         var html = '<div class="cycle-advance-card">' +
           '<div class="cycle-adv-header">' +
+
             '<span class="cycle-adv-title">🏆 Cycle Complete — Advance TMs</span>' +
             '<button type="button" id="advCycleBtn" class="h-btn h-btn-emerald" style="font-weight:800;">Advance Cycle →</button>' +
           '</div>' +
