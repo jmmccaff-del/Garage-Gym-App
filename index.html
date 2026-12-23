@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Garage Gym 5/3/1 Tracker v3</title>
+  <title>Garage Gym 5/3/1 Tracker v3.1</title>
   <style>
     /* ============================================================
        RESET & DESIGN TOKENS (ZERO EXTERNAL DEPENDENCIES)
@@ -198,6 +198,22 @@
       background: #09090b; border: 1px solid var(--border-strong); border-radius: 8px; color: #ffffff; outline: none;
     }
     .text-input:focus { border-color: var(--amber); }
+    .prev-ref {
+      font-size: 11px; color: var(--text-muted); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .prev-ref strong { color: #e4e4e7; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .prev-ref-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #93c5fd; }
+    .card-actions-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 2px; }
+    .set-mod-btn {
+      padding: 5px 10px; font-size: 11px; font-weight: 700; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: #93c5fd;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .set-mod-btn:hover { background: var(--blue-soft); border-color: rgba(59, 130, 246, 0.45); }
+    .set-mod-btn-remove { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.08); }
+    .badge-extra { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
 
     /* Rest Flashing Banner */
     @keyframes bannerPulse { 0%, 100% { background-color: #f59e0b; color: #09090b; } 50% { background-color: #ef4444; color: #ffffff; } }
@@ -280,7 +296,7 @@
         <div class="brand">
           <span class="brand-dot" aria-hidden="true"></span>
           <h1 class="brand-title" id="appMainTitle">5/3/1 Cycle 2</h1>
-          <span class="version-pill">v3</span>
+          <span class="version-pill">v3.1</span>
         </div>
         <div class="header-actions">
           <button type="button" id="openTmBtn" class="h-btn h-btn-primary">TM</button>
@@ -436,7 +452,7 @@
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
-      var STORAGE_KEY = 'garage_gym_531_cycle2_standalone_v3';
+      var STORAGE_KEY = 'garage_gym_531_cycle2_standalone_v3_1';
 
       var WARMUPS = [
         { pct: 0.40, reps: '5' },
@@ -458,7 +474,6 @@
             { id: 'd1_a1', name: 'Heels-Elevated DB Goblet Squat / Backward Sled Drag', sets: 3, targetReps: '12', gear: 'REP Adjustable DBs / Sled' },
             { id: 'd1_a2', name: 'Glute-Ham Raise (GHR)', sets: 3, targetReps: '10-12', gear: 'GHD, band assist if needed' },
             { id: 'd1_a3', name: 'Spanish Squat / Reverse Nordic Curl', sets: 3, targetReps: '10', gear: 'Rack Band / Mat' },
-            { id: 'd1_a4', name: 'GHD Sit-Up', sets: 3, targetReps: '10', gear: 'GHD' },
             { id: 'd1_a5', name: 'Pallof Press', sets: 3, targetReps: '10', gear: 'Rack Pulley / Band (per side)' }
           ]
         },
@@ -469,7 +484,8 @@
             { id: 'd2_a1', name: 'Swiss Bar Close-Grip Bench', sets: 3, targetReps: '8-10', gear: 'Multi-Grip/Swiss Bar, ~35-45 lb bar' },
             { id: 'd2_a2', name: 'Incline DB Squeeze Press / Single-Arm Pulley Fly', sets: 3, targetReps: '10-12', gear: 'REP DBs / Orange D-Handle' },
             { id: 'd2_a3', name: 'Lying DB Triceps Extension (Skullcrusher)', sets: 3, targetReps: '12-15', gear: 'REP DBs' },
-            { id: 'd2_a4', name: 'Deficit Push-Up', sets: 3, targetReps: '10-12', gear: 'PVC Parallettes' }
+            { id: 'd2_a4', name: 'Deficit Push-Up', sets: 3, targetReps: '10-12', gear: 'PVC Parallettes' },
+            { id: 'd2_a5', name: 'Face Pull', sets: 3, targetReps: '15-20', gear: 'Rack Pulley (Rope) / Resistance Band' }
           ]
         },
         {
@@ -489,7 +505,8 @@
             { id: 'd4_a1', name: 'Arnold Press / Half-Kneeling Single-Arm DB Press', sets: 3, targetReps: '12', gear: 'Adjustable DBs' },
             { id: 'd4_a2', name: 'Leaning Single-Arm DB Lateral Raise', sets: 3, targetReps: '12', gear: 'Adjustable DBs / Rack Upright' },
             { id: 'd4_a3', name: 'Dumbbell Hammer Curl', sets: 3, targetReps: '12', gear: 'Adjustable DBs' },
-            { id: 'd4_a4', name: 'Incline Bench Dumbbell Curl', sets: 3, targetReps: '12', gear: 'Adjustable DBs' }
+            { id: 'd4_a4', name: 'Incline Bench Dumbbell Curl', sets: 3, targetReps: '12', gear: 'Adjustable DBs' },
+            { id: 'd4_a5', name: 'Face Pull', sets: 3, targetReps: '15-20', gear: 'Rack Pulley (Rope) / Resistance Band' }
           ]
         }
       ];
@@ -502,6 +519,8 @@
           tms: { squat: 255, bench: 210, deadlift: 355, ohp: 130 },
           completed: {},
           logs: {},
+          extraSets: {},
+          history: {},
           sound: 'beep',
           cycleAdvanced: false
         };
@@ -509,8 +528,7 @@
 
       function loadState() {
         try {
-
-          var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('garage_gym_531_cycle2_standalone_v2') || localStorage.getItem('garage_gym_531_cycle2_standalone_v1');
+          var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('garage_gym_531_cycle2_standalone_v3') || localStorage.getItem('garage_gym_531_cycle2_standalone_v2') || localStorage.getItem('garage_gym_531_cycle2_standalone_v1');
           if (!raw) return defaultState();
           var parsed = JSON.parse(raw);
           var base = defaultState();
@@ -521,6 +539,8 @@
             tms: Object.assign({}, base.tms, parsed.tms || {}),
             completed: parsed.completed || {},
             logs: parsed.logs || {},
+            extraSets: parsed.extraSets || {},
+            history: parsed.history || {},
             sound: parsed.sound || base.sound,
             cycleAdvanced: !!parsed.cycleAdvanced
           };
@@ -556,6 +576,151 @@
         if (!note) return 0;
         var match = String(note).match(/\d+/);
         return match ? parseInt(match[0], 10) : 0;
+      }
+
+      /* Session-only map of auto-filled input keys so subsequent typing updates them cleanly without overwriting user-entered values */
+      var autoFilledKeys = {};
+
+      function getExtraSetCount(w, exId) {
+        var val = Number((state.extraSets && state.extraSets['w' + w + '_' + exId]) || 0);
+        return val > 0 ? Math.floor(val) : 0;
+      }
+      function getAccTotalSets(w, ex) {
+        return ex.sets + getExtraSetCount(w, ex.id);
+      }
+      function getT1TotalSets(w, ex) {
+        return WARMUPS.length + 3 + getExtraSetCount(w, ex.id);
+      }
+      function getExerciseTotalSets(w, ex) {
+        return ex.isT1 ? getT1TotalSets(w, ex) : getAccTotalSets(w, ex);
+      }
+      function addExtraSet(w, exId) {
+        var ek = 'w' + w + '_' + exId;
+        state.extraSets[ek] = getExtraSetCount(w, exId) + 1;
+        saveState();
+        renderExercises();
+      }
+      function removeExtraSet(w, ex) {
+        var ek = 'w' + w + '_' + ex.id;
+        var cur = getExtraSetCount(w, ex.id);
+        if (cur <= 0) return;
+        var lastIdx = ex.isT1 ? (WARMUPS.length + 3 + cur - 1) : (ex.sets + cur - 1);
+        var sKey = 'w' + w + '_' + ex.id + '_' + lastIdx;
+        delete state.completed[sKey];
+        if (!ex.isT1) {
+          delete state.logs[sKey + '_w'];
+          delete state.logs[sKey + '_r'];
+          delete autoFilledKeys[sKey + '_w'];
+          delete autoFilledKeys[sKey + '_r'];
+        }
+        if (cur - 1 <= 0) delete state.extraSets[ek];
+        else state.extraSets[ek] = cur - 1;
+        saveState();
+        renderExercises();
+      }
+
+      /* Accessory week-to-week history helpers */
+      function getLoggedSetsForWeek(w, ex) {
+        var maxSets = getAccTotalSets(w, ex);
+        var sets = [];
+        var lastNonEmpty = -1;
+        for (var a = 0; a < maxSets; a++) {
+          var baseKey = 'w' + w + '_' + ex.id + '_' + a;
+          var wVal = String(state.logs[baseKey + '_w'] || '').trim();
+          var rVal = String(state.logs[baseKey + '_r'] || '').trim();
+          sets.push({ w: wVal, r: rVal });
+          if (wVal !== '' || rVal !== '') lastNonEmpty = a;
+        }
+        if (lastNonEmpty < 0) return [];
+        return sets.slice(0, lastNonEmpty + 1);
+      }
+
+      function snapshotCycleAccessoryHistory() {
+        if (!state.history) state.history = {};
+        var curDate = new Date().toISOString().slice(0, 10);
+        var cycleNum = Number(state.cycleNumber) || 2;
+        for (var w = 1; w <= 3; w++) {
+          for (var d = 0; d < DAYS.length; d++) {
+            var dayObj = DAYS[d];
+            for (var e = 0; e < dayObj.exercises.length; e++) {
+              var ex = dayObj.exercises[e];
+              if (ex.isT1) continue;
+              var sets = getLoggedSetsForWeek(w, ex);
+              if (sets.length === 0) continue;
+              if (!Array.isArray(state.history[ex.id])) state.history[ex.id] = [];
+              var arr = state.history[ex.id];
+              var entry = { cycle: cycleNum, week: w, date: curDate, sets: sets };
+              var existingIdx = -1;
+              for (var i = 0; i < arr.length; i++) {
+                if (arr[i].cycle === cycleNum && arr[i].week === w) { existingIdx = i; break; }
+              }
+              if (existingIdx >= 0) arr[existingIdx] = entry;
+              else arr.push(entry);
+              if (arr.length > 12) state.history[ex.id] = arr.slice(arr.length - 12);
+            }
+          }
+        }
+      }
+
+      function getPrevAccessoryRef(ex, currentCycle, currentWeek) {
+        /* 1. Check earlier weeks in the current cycle live logs */
+        for (var w = currentWeek - 1; w >= 1; w--) {
+          var liveSets = getLoggedSetsForWeek(w, ex);
+          if (liveSets.length > 0) {
+            return { label: 'W' + w, sets: liveSets };
+          }
+        }
+        /* 2. Fall back to persisted cycle history (most recent prior cycle/week) */
+        var arr = (state.history && state.history[ex.id]) || [];
+        for (var i = arr.length - 1; i >= 0; i--) {
+          var snap = arr[i];
+          if (!snap || !Array.isArray(snap.sets) || snap.sets.length === 0) continue;
+          if (snap.cycle === currentCycle && snap.week === currentWeek) continue;
+          if (snap.cycle === currentCycle && snap.week > currentWeek) continue;
+          var lbl = snap.cycle === currentCycle ? ('W' + snap.week) : ('C' + snap.cycle + ' W' + snap.week);
+          return { label: lbl, sets: snap.sets };
+        }
+        return null;
+      }
+
+      function formatPrevAccessoryRef(ref) {
+        if (!ref || !ref.sets || ref.sets.length === 0) return '';
+        var sets = ref.sets;
+        var hasWeight = false; var hasReps = false;
+        var firstW = null; var sameWeight = true;
+        for (var i = 0; i < sets.length; i++) {
+          var sw = String(sets[i].w || '').trim();
+          var sr = String(sets[i].r || '').trim();
+          if (sw !== '') {
+            hasWeight = true;
+            if (firstW === null) firstW = sw;
+            else if (sw !== firstW) sameWeight = false;
+          } else {
+            sameWeight = false;
+          }
+          if (sr !== '') hasReps = true;
+        }
+        if (hasWeight && hasReps && sameWeight) {
+          var repList = [];
+          for (var j = 0; j < sets.length; j++) repList.push(sets[j].r !== '' ? sets[j].r : '–');
+          return firstW + ' lbs × ' + repList.join(', ');
+        }
+        if (hasWeight && hasReps) {
+          var pairs = [];
+          for (var k = 0; k < sets.length; k++) {
+            var pw = sets[k].w || '–'; var pr = sets[k].r || '–';
+            pairs.push(pw + '×' + pr);
+          }
+          return pairs.join(', ');
+        }
+        if (hasReps) {
+          var onlyR = [];
+          for (var r = 0; r < sets.length; r++) onlyR.push(sets[r].r !== '' ? sets[r].r : '–');
+          return onlyR.join(', ') + ' reps';
+        }
+        var onlyW = [];
+        for (var q = 0; q < sets.length; q++) onlyW.push(sets[q].w !== '' ? sets[q].w : '–');
+        return onlyW.join(', ') + ' lbs';
       }
 
       /* Web Audio */
@@ -689,9 +854,12 @@
           if (check.details.bench.pass) state.tms.bench = roundTo5(state.tms.bench + 5);
           if (check.details.deadlift.pass) state.tms.deadlift = roundTo5(state.tms.deadlift + 10);
           if (check.details.ohp.pass) state.tms.ohp = roundTo5(state.tms.ohp + 5);
+          snapshotCycleAccessoryHistory();
           state.cycleNumber = (state.cycleNumber || 2) + 1;
           state.completed = {};
           state.logs = {};
+          state.extraSets = {};
+          autoFilledKeys = {};
           state.activeWeek = 1;
           state.cycleAdvanced = true;
           saveState();
@@ -707,7 +875,6 @@
         if (!check.anyPass) { container.innerHTML = ''; return; }
         var html = '<div class="cycle-advance-card">' +
           '<div class="cycle-adv-header">' +
-
             '<span class="cycle-adv-title">🏆 Cycle Complete — Advance TMs</span>' +
             '<button type="button" id="advCycleBtn" class="h-btn h-btn-emerald" style="font-weight:800;">Advance Cycle →</button>' +
           '</div>' +
@@ -744,19 +911,22 @@
                   var done = !!state.completed[wuKey];
                   rows.push([curDate, 'Week ' + w, dayObj.title, ex.name, 'Warm-up ' + (wu + 1), wuWt, wuObj.reps, done ? wuWt : '', done ? wuObj.reps : '', done ? 'TRUE' : 'FALSE', 'Warm-up'].join('\t'));
                 }
-                for (var m = 0; m < 3; m++) {
-                  var mWt = roundTo5(tm * weekObj.pcts[m]);
-                  var mReps = weekObj.reps[m];
+                var t1WorkTotal = 3 + getExtraSetCount(w, ex.id);
+                for (var m = 0; m < t1WorkTotal; m++) {
+                  var isExtraT1 = m >= 3;
+                  var mWt = isExtraT1 ? roundTo5(tm * weekObj.pcts[2]) : roundTo5(tm * weekObj.pcts[m]);
+                  var mReps = isExtraT1 ? 'Extra' : weekObj.reps[m];
                   var mPos = WARMUPS.length + m;
                   var mKey = 'w' + w + '_' + ex.id + '_' + mPos;
                   var mDone = !!state.completed[mKey];
                   var noteKey = 'w' + w + '_' + ex.id + '_amrapNote';
-                  var amrapNote = m === 2 ? (state.logs[noteKey] || '') : '';
+                  var amrapNote = m === 2 ? (state.logs[noteKey] || '') : (isExtraT1 ? 'Extra set' : '');
                   var actualReps = m === 2 ? (parseAmrapReps(amrapNote) || (mDone ? mReps : '')) : (mDone ? mReps : '');
-                  rows.push([curDate, 'Week ' + w, dayObj.title, ex.name, 'Work Set ' + (m + 1) + (m === 2 ? ' (AMRAP)' : ''), mWt, mReps, mDone ? mWt : '', actualReps, mDone ? 'TRUE' : 'FALSE', amrapNote].join('\t'));
+                  rows.push([curDate, 'Week ' + w, dayObj.title, ex.name, isExtraT1 ? ('Extra Set ' + (m - 2)) : ('Work Set ' + (m + 1) + (m === 2 ? ' (AMRAP)' : '')), mWt, mReps, mDone ? mWt : '', actualReps, mDone ? 'TRUE' : 'FALSE', amrapNote].join('\t'));
                 }
               } else {
-                for (var a = 0; a < ex.sets; a++) {
+                var accTotal = getAccTotalSets(w, ex);
+                for (var a = 0; a < accTotal; a++) {
                   var aKey = 'w' + w + '_' + ex.id + '_' + a;
                   var aDone = !!state.completed[aKey];
                   var actWt = state.logs[aKey + '_w'] || '';
@@ -788,6 +958,7 @@
         var dayBtns = container.querySelectorAll('[data-day]');
         for (var j = 0; j < dayBtns.length; j++) {
           dayBtns[j].addEventListener('click', function () {
+            autoFilledKeys = {};
             state.activeDay = this.getAttribute('data-day'); saveState(); renderAll();
           });
         }
@@ -801,7 +972,7 @@
         document.getElementById('summaryTitle').innerHTML = escapeHtml(day.title) + ' <span class="summary-sub">&bull; ' + escapeHtml(week.label) + '</span>';
         var totalSets = 0; var doneSets = 0; var html = '';
         for (var e = 0; e < day.exercises.length; e++) {
-          var ex = day.exercises[e]; var exTotal = ex.isT1 ? (WARMUPS.length + 3) : ex.sets; var exDone = 0;
+          var ex = day.exercises[e]; var extraCount = getExtraSetCount(state.activeWeek, ex.id); var exTotal = getExerciseTotalSets(state.activeWeek, ex); var exDone = 0;
           for (var s = 0; s < exTotal; s++) {
             totalSets++;
             if (state.completed['w' + state.activeWeek + '_' + ex.id + '_' + s]) { doneSets++; exDone++; }
@@ -810,7 +981,7 @@
           html += '<section class="exercise-card' + (cardDone ? ' card-done' : '') + '">';
           html += '<div class="card-header"><div><div class="badges">';
           if (ex.isT1) html += '<span class="badge badge-t1">T1 Main</span>';
-          else html += '<span class="badge badge-acc">' + ex.sets + 'x' + escapeHtml(ex.targetReps) + '</span>';
+          else html += '<span class="badge badge-acc">' + exTotal + 'x' + escapeHtml(ex.targetReps) + '</span>';
           html += '<span class="badge badge-gear">' + escapeHtml(ex.gear) + '</span></div>';
           html += '<h2 class="card-title">' + escapeHtml(ex.name) + '</h2></div>';
           html += '<span class="card-count' + (cardDone ? ' done' : '') + '">' + exDone + '/' + exTotal + '</span></div>';
@@ -846,19 +1017,42 @@
               }
               html += '</div>';
             }
+            for (var xt = 0; xt < extraCount; xt++) {
+              var xPos = WARMUPS.length + 3 + xt;
+              var xWt = roundTo5(tm * week.pcts[2]);
+              var xKey = 'w' + state.activeWeek + '_' + ex.id + '_' + xPos;
+              var xChecked = !!state.completed[xKey];
+              html += '<div class="set-row' + (xChecked ? ' checked' : '') + '"><div class="set-top"><label class="set-check-label">';
+              html += '<input type="checkbox" class="set-checkbox" data-key="' + xKey + '" data-rest="150"' + (xChecked ? ' checked' : '') + ' />';
+              html += '<div class="set-info"><div class="set-meta"><span class="badge badge-extra">Extra #' + (xt + 1) + '</span><span class="set-weight">' + xWt + ' lbs</span>';
+              html += '<span class="set-pct">top set weight</span></div>';
+              html += '<div class="plate-text">' + escapeHtml(getPlatesPerSide(xWt)) + '</div></div></label><span class="rest-tag">150s</span></div></div>';
+            }
+            html += '</div>';
+            html += '<div class="card-actions-row">';
+            if (extraCount > 0) html += '<button type="button" class="set-mod-btn set-mod-btn-remove" data-remove-set="' + ex.id + '">&minus; Remove Set</button>';
+            html += '<button type="button" class="set-mod-btn" data-add-set="' + ex.id + '">+ Add Set</button>';
             html += '</div>';
           } else {
+            var prevRef = getPrevAccessoryRef(ex, Number(state.cycleNumber) || 2, state.activeWeek);
+            if (prevRef) {
+              html += '<div class="prev-ref"><span class="prev-ref-tag">Prev (' + escapeHtml(prevRef.label) + '):</span><strong>' + escapeHtml(formatPrevAccessoryRef(prevRef)) + '</strong></div>';
+            }
             html += '<div class="sets-col"><div class="log-grid-header"><div>Set</div><div style="text-align:center;">Weight</div><div style="text-align:center;">Reps</div></div>';
-            for (var a = 0; a < ex.sets; a++) {
+            for (var a = 0; a < exTotal; a++) {
               var aKey = 'w' + state.activeWeek + '_' + ex.id + '_' + a; var aChecked = !!state.completed[aKey];
               var wKey = aKey + '_w'; var rKey = aKey + '_r';
               var wVal = state.logs[wKey] || ''; var rVal = state.logs[rKey] || '';
               html += '<div class="log-grid-row' + (aChecked ? ' checked' : '') + '"><label class="acc-check-label">';
               html += '<input type="checkbox" class="set-checkbox" data-key="' + aKey + '" data-rest="90"' + (aChecked ? ' checked' : '') + ' />';
               html += '<span>#' + (a + 1) + '</span></label>';
-              html += '<input type="text" inputmode="decimal" class="num-input log-input" data-log="' + wKey + '" value="' + escapeHtml(wVal) + '" placeholder="lbs" />';
-              html += '<input type="number" inputmode="numeric" pattern="[0-9]*" class="num-input log-input" data-log="' + rKey + '" value="' + escapeHtml(rVal) + '" placeholder="' + escapeHtml(ex.targetReps) + '" /></div>';
+              html += '<input type="text" inputmode="decimal" class="num-input log-input" data-log="' + wKey + '" data-acc-ex="' + ex.id + '" data-acc-idx="' + a + '" data-acc-total="' + exTotal + '" data-acc-field="w" value="' + escapeHtml(wVal) + '" placeholder="lbs" />';
+              html += '<input type="number" inputmode="numeric" pattern="[0-9]*" class="num-input log-input" data-log="' + rKey + '" data-acc-ex="' + ex.id + '" data-acc-idx="' + a + '" data-acc-total="' + exTotal + '" data-acc-field="r" value="' + escapeHtml(rVal) + '" placeholder="' + escapeHtml(ex.targetReps) + '" /></div>';
             }
+            html += '</div>';
+            html += '<div class="card-actions-row">';
+            if (extraCount > 0) html += '<button type="button" class="set-mod-btn set-mod-btn-remove" data-remove-set="' + ex.id + '">&minus; Remove Set</button>';
+            html += '<button type="button" class="set-mod-btn" data-add-set="' + ex.id + '">+ Add Set</button>';
             html += '</div>';
           }
           html += '</section>';
@@ -880,8 +1074,47 @@
         var logInputs = list.querySelectorAll('.log-input');
         for (var l = 0; l < logInputs.length; l++) {
           logInputs[l].addEventListener('input', function () {
-            state.logs[this.getAttribute('data-log')] = this.value;
+            var logKey = this.getAttribute('data-log');
+            var val = this.value;
+            state.logs[logKey] = val;
+            delete autoFilledKeys[logKey];
+
+            var accEx = this.getAttribute('data-acc-ex');
+            if (accEx) {
+              var accIdx = Number(this.getAttribute('data-acc-idx'));
+              var accTotal = Number(this.getAttribute('data-acc-total'));
+              var accField = this.getAttribute('data-acc-field');
+              for (var n = accIdx + 1; n < accTotal; n++) {
+                var nextKey = 'w' + state.activeWeek + '_' + accEx + '_' + n + '_' + accField;
+                var curNextVal = String(state.logs[nextKey] || '');
+                if (curNextVal === '' || autoFilledKeys[nextKey]) {
+                  if (val === '') {
+                    delete state.logs[nextKey];
+                    delete autoFilledKeys[nextKey];
+                  } else {
+                    state.logs[nextKey] = val;
+                    autoFilledKeys[nextKey] = true;
+                  }
+                  var nextInput = list.querySelector('[data-log="' + nextKey + '"]');
+                  if (nextInput) nextInput.value = val;
+                }
+              }
+            }
             saveState(); renderProgressionBanner();
+          });
+        }
+        var addBtns = list.querySelectorAll('[data-add-set]');
+        for (var ab = 0; ab < addBtns.length; ab++) {
+          addBtns[ab].addEventListener('click', function () {
+            addExtraSet(state.activeWeek, this.getAttribute('data-add-set'));
+          });
+        }
+        var remBtns = list.querySelectorAll('[data-remove-set]');
+        for (var rb = 0; rb < remBtns.length; rb++) {
+          remBtns[rb].addEventListener('click', function () {
+            var targetId = this.getAttribute('data-remove-set');
+            var exObj = day.exercises.find(function (item) { return item.id === targetId; });
+            if (exObj) removeExtraSet(state.activeWeek, exObj);
           });
         }
         var editLinks = list.querySelectorAll('[data-edit-tm]');
@@ -919,6 +1152,7 @@
       var weekBtns = document.querySelectorAll('#weekTabs .tab-btn');
       for (var w = 0; w < weekBtns.length; w++) {
         weekBtns[w].addEventListener('click', function () {
+          autoFilledKeys = {};
           state.activeWeek = Number(this.getAttribute('data-week')); saveState(); renderAll();
         });
       }
@@ -1022,6 +1256,8 @@
               tms: Object.assign({}, base.tms, parsed.tms || {}),
               completed: parsed.completed || {},
               logs: parsed.logs || {},
+              extraSets: parsed.extraSets || {},
+              history: parsed.history || {},
               sound: parsed.sound || base.sound,
               cycleAdvanced: !!parsed.cycleAdvanced
             };
@@ -1042,7 +1278,8 @@
         saveState(); closeResetModal(); renderExercises();
       });
       document.getElementById('confirmClearAllBtn').addEventListener('click', function () {
-        state.completed = {}; state.logs = {}; state.cycleAdvanced = false; saveState(); closeResetModal(); renderExercises();
+        snapshotCycleAccessoryHistory();
+        state.completed = {}; state.logs = {}; state.extraSets = {}; autoFilledKeys = {}; state.cycleAdvanced = false; saveState(); closeResetModal(); renderExercises();
       });
       [tmModal, backupModal, resetModal].forEach(function (modal) {
         modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('open'); });
